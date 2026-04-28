@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#58CC02" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a2e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MatheQuest">
+<title>MatheQuest 🚀</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.bunny.net/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFF9F0;
+  --bg-alt: #FFFFFF;
+  --text: #2D3748;
+  --text-soft: #718096;
+  --primary: #58CC02;
+  --primary-dark: #46a302;
+  --primary-shadow: #58a700;
+  --accent: #FF9600;
+  --accent-shadow: #e08600;
+  --danger: #FF4B4B;
+  --danger-shadow: #E34040;
+  --blue: #1CB0F6;
+  --blue-shadow: #1899D6;
+  --purple: #CE82FF;
+  --yellow: #FFC800;
+  --card: #FFFFFF;
+  --card-border: #E5E5E5;
+  --card-shadow: #E5E5E5;
+  --correct: #58CC02;
+  --correct-bg: #D7FFB8;
+  --wrong: #FF4B4B;
+  --wrong-bg: #FFDFE0;
+  --streak: #FF9600;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131F24;
+    --bg-alt: #1F2C34;
+    --text: #F7FAFC;
+    --text-soft: #A0AEC0;
+    --card: #1F2C34;
+    --card-border: #37464F;
+    --card-shadow: #0D1518;
+    --correct-bg: #1B3A0A;
+    --wrong-bg: #3A1414;
+  }
+}
+html[data-theme="light"] {
+  --bg: #FFF9F0;
+  --bg-alt: #FFFFFF;
+  --text: #2D3748;
+  --text-soft: #718096;
+  --card: #FFFFFF;
+  --card-border: #E5E5E5;
+  --card-shadow: #E5E5E5;
+  --correct-bg: #D7FFB8;
+  --wrong-bg: #FFDFE0;
+}
+html[data-theme="dark"] {
+  --bg: #131F24;
+  --bg-alt: #1F2C34;
+  --text: #F7FAFC;
+  --text-soft: #A0AEC0;
+  --card: #1F2C34;
+  --card-border: #37464F;
+  --card-shadow: #0D1518;
+  --correct-bg: #1B3A0A;
+  --wrong-bg: #3A1414;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  height: 100%;
+  overscroll-behavior-y: none;
+}
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.4;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: background .2s, color .2s;
+}
+h1,h2,h3 { font-family: 'Fredoka', sans-serif; font-weight: 600; letter-spacing: -.01em; }
+.app { max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.screen { flex: 1; padding: 20px; display: none; animation: fadeIn .25s ease; }
+.screen.active { display: flex; flex-direction: column; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--card-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.logo { font-family: 'Fredoka', sans-serif; font-size: 22px; font-weight: 600; }
+.logo .rocket { display: inline-block; transform: rotate(-15deg); }
+.streak-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-radius: 14px;
+  padding: 6px 12px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--streak);
+}
+.streak-badge.inactive { color: var(--text-soft); }
+
+/* Buttons (Duolingo-Style mit Schatten darunter) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  border: none;
+  border-radius: 16px;
+  padding: 14px 24px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: white;
+  background: var(--primary);
+  box-shadow: 0 4px 0 var(--primary-shadow);
+  transition: transform .08s, box-shadow .08s, filter .15s;
+  user-select: none;
+  min-height: 50px;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-shadow); }
+.btn:disabled { filter: grayscale(.4) brightness(.8); cursor: not-allowed; }
+.btn.big { width: 100%; font-size: 17px; padding: 16px 24px; min-height: 56px; }
+.btn.accent { background: var(--accent); box-shadow: 0 4px 0 var(--accent-shadow); }
+.btn.accent:active { box-shadow: 0 2px 0 var(--accent-shadow); }
+.btn.blue { background: var(--blue); box-shadow: 0 4px 0 var(--blue-shadow); }
+.btn.blue:active { box-shadow: 0 2px 0 var(--blue-shadow); }
+.btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  border: 2px solid var(--card-border);
+}
+.btn.ghost:active { transform: translateY(1px); }
+.btn.danger { background: var(--danger); box-shadow: 0 4px 0 var(--danger-shadow); }
+
+/* Home */
+.hero {
+  text-align: center;
+  padding: 20px 0 8px;
+}
+.hero h1 { font-size: 28px; margin-bottom: 4px; }
+.hero p { color: var(--text-soft); font-size: 15px; font-weight: 700; }
+
+.progress-card {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.progress-card h3 { font-size: 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.progress-bar {
+  height: 16px;
+  background: var(--card-border);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #7CE22E);
+  border-radius: 10px;
+  width: 0%;
+  transition: width .4s cubic-bezier(.65,0,.35,1);
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), inset 0 4px 0 rgba(255,255,255,.25);
+}
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--text-soft);
+  font-weight: 800;
+}
+
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 8px 0 20px;
+}
+.topic-chip {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+.topic-chip .emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+.topic-chip .name { font-weight: 800; }
+.topic-chip .stat { font-size: 12px; color: var(--text-soft); margin-top: 2px; font-weight: 700; }
+
+/* Tabbar */
+.tabbar {
+  display: flex;
+  background: var(--bg);
+  border-top: 2px solid var(--card-border);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+.tab {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 10px 6px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--text-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border-radius: 12px;
+  transition: color .15s, background .15s;
+}
+.tab .ticon { font-size: 22px; line-height: 1; }
+.tab.active { color: var(--primary); background: var(--correct-bg); }
+html[data-theme="dark"] .tab.active { background: rgba(88, 204, 2, 0.15); }
+
+/* Quiz */
+.quiz-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.quiz-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 4px;
+}
+.quiz-progress {
+  flex: 1;
+  height: 14px;
+  background: var(--card-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.quiz-progress-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width .3s;
+  border-radius: 8px;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.1), inset 0 3px 0 rgba(255,255,255,.25);
+}
+
+.quiz-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-soft);
+  margin-bottom: 16px;
+}
+.quiz-question {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-bottom: 28px;
+  color: var(--text);
+}
+
+.options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.option {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .08s, border-color .15s, background .15s;
+}
+.option:active { transform: translateY(1px); }
+.option.selected {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--card));
+  color: var(--blue);
+}
+.option.correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+  color: var(--correct);
+}
+.option.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+.option:disabled { cursor: not-allowed; }
+
+.input-answer {
+  width: 100%;
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 500;
+  font-size: 22px;
+  color: var(--text);
+  text-align: center;
+  outline: none;
+  transition: border-color .15s;
+  margin-bottom: 20px;
+}
+.input-answer:focus { border-color: var(--blue); }
+.input-answer.correct { border-color: var(--correct); background: var(--correct-bg); }
+.input-answer.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+
+/* Feedback-Banner unten */
+.feedback {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) translateY(110%);
+  bottom: 0;
+  width: 100%;
+  max-width: 520px;
+  background: var(--correct-bg);
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  transition: transform .3s cubic-bezier(.2,0,.2,1);
+  z-index: 100;
+}
+.feedback.show { transform: translateX(-50%) translateY(0); }
+.feedback.wrong { background: var(--wrong-bg); }
+.feedback-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--correct);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.feedback.wrong .feedback-title { color: var(--wrong); }
+.feedback-body {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.feedback-body strong { color: var(--correct); }
+.feedback.wrong .feedback-body strong { color: var(--wrong); }
+
+/* Result */
+.result { text-align: center; padding: 30px 20px; }
+.result-emoji { font-size: 80px; margin-bottom: 12px; animation: bounceIn .6s; }
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.result h2 { font-size: 32px; margin-bottom: 8px; }
+.result p { color: var(--text-soft); font-size: 16px; margin-bottom: 24px; }
+.stars { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+.star { font-size: 48px; transition: transform .3s; filter: grayscale(1) opacity(.3); }
+.star.on { filter: none; animation: starPop .5s ease; }
+@keyframes starPop {
+  0% { transform: scale(0) rotate(-180deg); }
+  60% { transform: scale(1.3) rotate(10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.result-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-box {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 14px;
+}
+.stat-box .label { font-size: 12px; color: var(--text-soft); text-transform: uppercase; letter-spacing: .05em; }
+.stat-box .value { font-family: 'Fredoka', sans-serif; font-size: 28px; font-weight: 600; color: var(--primary); margin-top: 4px; }
+.stat-box.orange .value { color: var(--accent); }
+
+/* Settings */
+.settings-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.setting {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 16px;
+}
+.setting-label { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.setting-desc { font-size: 13px; color: var(--text-soft); font-weight: 700; margin-top: 4px; }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-row input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  background: var(--card-border);
+  border-radius: 4px;
+  outline: none;
+}
+.slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  background: var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--primary-shadow);
+}
+.slider-row input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+.slider-value {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 22px;
+  color: var(--primary);
+  min-width: 30px;
+  text-align: center;
+}
+.theme-choices { display: flex; gap: 8px; }
+.theme-choice {
+  flex: 1;
+  padding: 10px;
+  background: var(--bg);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+}
+.theme-choice.active { border-color: var(--primary); background: var(--correct-bg); color: var(--primary); }
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+}
+.text-input:focus { border-color: var(--blue); }
+
+/* Stats screen */
+.stat-large {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.stat-large h4 { font-size: 13px; color: var(--text-soft); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+.stat-large .big { font-family: 'Fredoka', sans-serif; font-size: 36px; font-weight: 600; color: var(--primary); }
+.stat-large.orange .big { color: var(--accent); }
+.stat-large.blue .big { color: var(--blue); }
+.topic-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+.topic-stat:last-child { border-bottom: none; }
+.topic-stat .emoji { font-size: 24px; }
+.topic-stat .info { flex: 1; }
+.topic-stat .name { font-size: 14px; font-weight: 800; }
+.topic-stat .bar { height: 8px; background: var(--card-border); border-radius: 4px; margin-top: 4px; overflow: hidden; }
+.topic-stat .bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+.topic-stat .percent { font-size: 14px; color: var(--text-soft); font-weight: 800; }
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  z-index: 99;
+  pointer-events: none;
+}
+.confetti.fall { animation: fall 1.5s ease-out forwards; }
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+}
+
+/* Onboarding overlay */
+.onboarding {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+  text-align: center;
+}
+.onboarding .big-emoji { font-size: 100px; margin-bottom: 20px; animation: bounceIn .6s; }
+.onboarding h1 { font-size: 32px; margin-bottom: 10px; }
+.onboarding p { color: var(--text-soft); font-size: 16px; margin-bottom: 24px; max-width: 340px; }
+.onboarding input { width: 100%; max-width: 320px; margin-bottom: 16px; }
+.onboarding .btn { max-width: 320px; width: 100%; }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-soft); }
+.empty-state .emoji { font-size: 60px; display: block; margin-bottom: 12px; }
+
+.section-title {
+  font-size: 14px;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin: 20px 0 10px;
+  font-weight: 800;
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Onboarding -->
+  <div id="onboarding" class="onboarding hidden">
+    <div class="big-emoji">🚀</div>
+    <h1>Willkommen bei MatheQuest!</h1>
+    <p>Wie heißt du? Und optional: Handynummer deines Nachhilfelehrers, falls du ihm dein Ergebnis schicken möchtest.</p>
+    <input class="input-answer" id="onb-name" placeholder="Dein Vorname" maxlength="20">
+    <input class="input-answer" id="onb-nummer" placeholder="Lehrer-Nummer (optional, z.B. 491234567890)" inputmode="tel" maxlength="20" style="font-size:16px;">
+    <button class="btn big" onclick="finishOnboarding()">LOS GEHT'S!</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="topbar">
+      <div class="logo">MatheQuest <span class="rocket">🚀</span></div>
+      <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span></div>
+    </div>
+
+    <div class="hero">
+      <h1 id="greeting">Hey!</h1>
+      <p id="motivation">Bereit für deine Mathe-Challenge?</p>
+    </div>
+
+    <div class="progress-card">
+      <h3>📅 Heute</h3>
+      <div class="progress-bar"><div class="progress-fill" id="todayProgress"></div></div>
+      <div class="progress-text">
+        <span id="todayText">0 von 5 geschafft</span>
+        <span id="todayDate"></span>
+      </div>
+    </div>
+
+    <button class="btn big" onclick="startQuiz()" id="startBtn">▶ HEUTIGE CHALLENGE STARTEN</button>
+
+    <div class="section-title">Deine Themen</div>
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <button class="quiz-close" onclick="exitQuiz()">✕</button>
+      <div class="quiz-progress"><div class="quiz-progress-fill" id="quizProgress"></div></div>
+    </div>
+    <div id="quiz-content"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="result">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <h2 id="resultTitle">Super gemacht!</h2>
+      <p id="resultSubtitle">Du hast heute wieder was gelernt!</p>
+      <div class="stars">
+        <span class="star" id="star1">⭐</span>
+        <span class="star" id="star2">⭐</span>
+        <span class="star" id="star3">⭐</span>
+      </div>
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="label">Richtig</div>
+          <div class="value" id="resRichtig">0/0</div>
+        </div>
+        <div class="stat-box orange">
+          <div class="label">Streak 🔥</div>
+          <div class="value" id="resStreak">0</div>
+        </div>
+      </div>
+      <button class="btn accent big" id="shareBtn" onclick="shareToWhatsApp()">📲 ERGEBNIS TEILEN</button>
+      <div style="height: 10px;"></div>
+      <button class="btn ghost big" onclick="showScreen('home')">FERTIG</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="screen-stats" class="screen">
+    <div class="topbar"><div class="logo">📊 Statistik</div></div>
+    <div class="stat-large">
+      <h4>Aktuelle Streak</h4>
+      <div class="big" id="stat-streak">0 Tage</div>
+    </div>
+    <div class="stat-large orange">
+      <h4>Längste Streak</h4>
+      <div class="big" id="stat-best-streak">0 Tage</div>
+    </div>
+    <div class="stat-large blue">
+      <h4>Aufgaben gesamt</h4>
+      <div class="big" id="stat-total">0</div>
+    </div>
+
+    <div class="section-title">Erfolgsquote je Thema</div>
+    <div class="progress-card" id="topicStats"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="screen-settings" class="screen">
+    <div class="topbar"><div class="logo">⚙️ Einstellungen</div></div>
+    <div class="settings-list">
+      <div class="setting">
+        <div class="setting-label">🎯 Aufgaben pro Tag</div>
+        <div class="slider-row">
+          <input type="range" min="2" max="7" id="taskCountSlider" oninput="onTaskCountChange(this.value)">
+          <div class="slider-value" id="taskCountValue">5</div>
+        </div>
+        <div class="setting-desc">Wähle zwischen 2 und 7 Aufgaben täglich</div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">🎨 Design</div>
+        <div class="theme-choices">
+          <button class="theme-choice" data-theme="auto" onclick="setTheme('auto')">Auto</button>
+          <button class="theme-choice" data-theme="light" onclick="setTheme('light')">☀️ Hell</button>
+          <button class="theme-choice" data-theme="dark" onclick="setTheme('dark')">🌙 Dunkel</button>
+        </div>
+        <div class="setting-desc">Auto = passt sich deinem Handy an</div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">👋 Dein Name</div>
+        <input type="text" class="text-input" id="nameInput" onchange="saveName(this.value)">
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">📲 Lehrer-Nummer für WhatsApp</div>
+        <input type="tel" class="text-input" id="nummerInput" placeholder="z.B. 491234567890" inputmode="tel" onchange="saveNummer(this.value)">
+        <div class="setting-desc">Optional. Wird nur auf deinem Handy gespeichert, niemand anderes sieht sie. Leer lassen = beim Teilen wählst du den Kontakt selbst aus.</div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">🔔 Erinnerung</div>
+        <div class="theme-choices">
+          <button class="theme-choice" id="notif-off" onclick="toggleNotif(false)">Aus</button>
+          <button class="theme-choice" id="notif-on" onclick="toggleNotif(true)">An</button>
+        </div>
+        <div class="setting-desc" id="notifDesc">Tägliche Browser-Erinnerung (nur wenn App offen)</div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-label">🗑️ Fortschritt zurücksetzen</div>
+        <button class="btn danger" onclick="resetProgress()" style="width:100%;">ALLES LÖSCHEN</button>
+        <div class="setting-desc">Streak, Statistik und alle gespeicherten Antworten</div>
+      </div>
+
+      <div class="setting" style="text-align:center; font-size:12px; color:var(--text-soft);">
+        MatheQuest v1.0 · Made with 💚
+      </div>
+    </div>
+  </div>
+
+  <!-- TABBAR -->
+  <nav class="tabbar">
+    <button class="tab active" data-screen="home" onclick="showScreen('home')">
+      <span class="ticon">🏠</span>Start
+    </button>
+    <button class="tab" data-screen="stats" onclick="showScreen('stats')">
+      <span class="ticon">📊</span>Statistik
+    </button>
+    <button class="tab" data-screen="settings" onclick="showScreen('settings')">
+      <span class="ticon">⚙️</span>Einstellungen
+    </button>
+  </nav>
+
+</div>
+
+<!-- Aufgaben-Fallback für file://-Öffnung (fetch schlägt dann fehl) -->
+<script type="application/json" id="aufgaben-fallback">
+{
+  "themen": {
+    "bruchrechnen": { "name": "Bruchrechnen", "emoji": "🍕", "farbe": "#FF6B6B" },
+    "prozent": { "name": "Prozentrechnung", "emoji": "💯", "farbe": "#4ECDC4" },
+    "gleichungen": { "name": "Gleichungen", "emoji": "⚖️", "farbe": "#FFD93D" },
+    "dreisatz": { "name": "Dreisatz", "emoji": "🔺", "farbe": "#95E1D3" },
+    "geometrie": { "name": "Geometrie", "emoji": "📐", "farbe": "#C9A0FF" },
+    "quadratzahlen": { "name": "Quadratzahlen", "emoji": "🔢", "farbe": "#6C5CE7" },
+    "terme": { "name": "Terme", "emoji": "🔤", "farbe": "#00B894" }
+  },
+  "aufgaben": [
+    {"id":"br01","thema":"bruchrechnen","frage":"Was ist 1/2 + 1/4?","typ":"multiple","optionen":["2/6","3/4","1/3","2/4"],"loesung":"3/4","erklaerung":"Bringe beide Brüche auf den Nenner 4: 1/2 = 2/4. Dann 2/4 + 1/4 = 3/4."},
+    {"id":"br02","thema":"bruchrechnen","frage":"Was ist 2/3 + 1/6?","typ":"multiple","optionen":["3/9","5/6","3/6","1/2"],"loesung":"5/6","erklaerung":"Gemeinsamer Nenner ist 6: 2/3 = 4/6. Dann 4/6 + 1/6 = 5/6."},
+    {"id":"br03","thema":"bruchrechnen","frage":"Was ist 3/4 - 1/2?","typ":"multiple","optionen":["1/4","2/2","1/2","2/4"],"loesung":"1/4","erklaerung":"1/2 = 2/4. Dann 3/4 - 2/4 = 1/4."},
+    {"id":"br04","thema":"bruchrechnen","frage":"Was ist 1/3 · 3/5?","typ":"multiple","optionen":["2/15","1/5","4/8","3/8"],"loesung":"1/5","erklaerung":"Bei Multiplikation: Zähler mal Zähler, Nenner mal Nenner. 1·3 / 3·5 = 3/15 = 1/5."},
+    {"id":"br05","thema":"bruchrechnen","frage":"Was ist 2/5 · 10?","typ":"multiple","optionen":["4","20/5","2","5"],"loesung":"4","erklaerung":"2/5 · 10 = 20/5 = 4. Oder: 10 geteilt durch 5 ist 2, mal 2 ist 4."},
+    {"id":"br06","thema":"bruchrechnen","frage":"Was ist 1/2 : 1/4?","typ":"multiple","optionen":["1/8","2","1/2","4"],"loesung":"2","erklaerung":"Bei Division mit Bruch: mit dem Kehrwert multiplizieren. 1/2 · 4/1 = 4/2 = 2."},
+    {"id":"br07","thema":"bruchrechnen","frage":"Kürze den Bruch 12/18 vollständig.","typ":"multiple","optionen":["2/3","6/9","4/6","3/4"],"loesung":"2/3","erklaerung":"Größter gemeinsamer Teiler von 12 und 18 ist 6. 12:6=2, 18:6=3. Also 2/3."},
+    {"id":"br08","thema":"bruchrechnen","frage":"Wandle 3/4 in eine Dezimalzahl um.","typ":"multiple","optionen":["0,34","0,75","0,25","0,5"],"loesung":"0,75","erklaerung":"3 : 4 = 0,75. Oder: 3/4 = 75/100 = 0,75."},
+    {"id":"br09","thema":"bruchrechnen","frage":"Was ist 5/6 - 1/3?","typ":"multiple","optionen":["4/3","1/2","4/6","3/6"],"loesung":"1/2","erklaerung":"1/3 = 2/6. Dann 5/6 - 2/6 = 3/6 = 1/2."},
+    {"id":"br10","thema":"bruchrechnen","frage":"Welcher Bruch ist größer: 3/5 oder 2/3?","typ":"multiple","optionen":["3/5","2/3","Gleich groß","Kann man nicht vergleichen"],"loesung":"2/3","erklaerung":"Gemeinsamer Nenner 15: 3/5 = 9/15, 2/3 = 10/15. Also ist 2/3 größer."},
+    {"id":"br11","thema":"bruchrechnen","frage":"Was ist 7/8 + 3/8?","typ":"eingabe","loesung":"10/8","alternativen":["5/4","1 2/8","1 1/4","1,25"],"erklaerung":"Gleicher Nenner, also Zähler addieren: 7+3=10. Ergebnis: 10/8 (auch 5/4 oder 1 1/4)."},
+    {"id":"br12","thema":"bruchrechnen","frage":"Wandle 1/5 in Prozent um.","typ":"multiple","optionen":["15%","20%","25%","5%"],"loesung":"20%","erklaerung":"1/5 = 20/100 = 20%. Tipp: 100 : 5 = 20."},
+    {"id":"br13","thema":"bruchrechnen","frage":"Was ist 2 1/4 + 1 1/2?","typ":"multiple","optionen":["3 3/4","3 2/6","4","3 1/2"],"loesung":"3 3/4","erklaerung":"Ganze Zahlen: 2+1=3. Brüche: 1/4 + 1/2 = 1/4 + 2/4 = 3/4. Ergebnis: 3 3/4."},
+    {"id":"br14","thema":"bruchrechnen","frage":"Wie viel ist 1/4 von 20?","typ":"multiple","optionen":["4","5","10","15"],"loesung":"5","erklaerung":"1/4 von 20 bedeutet 20 : 4 = 5."},
+    {"id":"br15","thema":"bruchrechnen","frage":"Was ist 4/5 - 2/10?","typ":"multiple","optionen":["2/5","3/5","2/10","1/5"],"loesung":"3/5","erklaerung":"2/10 = 1/5. Dann 4/5 - 1/5 = 3/5."},
+    {"id":"br16","thema":"bruchrechnen","frage":"Was ist 3/7 · 14?","typ":"eingabe","loesung":"6","erklaerung":"3/7 · 14 = 3 · 14 / 7 = 42/7 = 6."},
+    {"id":"br17","thema":"bruchrechnen","frage":"Welcher Bruch ist gleich 0,6?","typ":"multiple","optionen":["6/10","1/6","6/100","3/6"],"loesung":"6/10","erklaerung":"0,6 = 6/10 (kann man auch zu 3/5 kürzen)."},
+    {"id":"br18","thema":"bruchrechnen","frage":"Was ist 5/6 : 5/12?","typ":"multiple","optionen":["1/2","2","25/72","1"],"loesung":"2","erklaerung":"Mit Kehrwert multiplizieren: 5/6 · 12/5 = 60/30 = 2."},
+    {"id":"br19","thema":"bruchrechnen","frage":"Ordne von klein nach groß: 1/2, 1/3, 2/3","typ":"multiple","optionen":["1/3, 1/2, 2/3","1/2, 1/3, 2/3","2/3, 1/2, 1/3","1/3, 2/3, 1/2"],"loesung":"1/3, 1/2, 2/3","erklaerung":"Auf Nenner 6 bringen: 1/3=2/6, 1/2=3/6, 2/3=4/6. Also 1/3 < 1/2 < 2/3."},
+    {"id":"br20","thema":"bruchrechnen","frage":"Was ist 1 - 3/8?","typ":"multiple","optionen":["5/8","7/8","3/8","2/8"],"loesung":"5/8","erklaerung":"1 = 8/8. Dann 8/8 - 3/8 = 5/8."},
+    {"id":"pr01","thema":"prozent","frage":"Was sind 25% von 80?","typ":"multiple","optionen":["20","25","15","40"],"loesung":"20","erklaerung":"25% = 1/4. Also 80 : 4 = 20."},
+    {"id":"pr02","thema":"prozent","frage":"Was sind 10% von 350?","typ":"eingabe","loesung":"35","erklaerung":"10% bedeutet ein Zehntel. 350 : 10 = 35."},
+    {"id":"pr03","thema":"prozent","frage":"Ein T-Shirt kostet 20€, mit 15% Rabatt. Wie viel zahlst du?","typ":"multiple","optionen":["17€","18€","15€","5€"],"loesung":"17€","erklaerung":"15% von 20€ = 3€ Rabatt. Neuer Preis: 20€ - 3€ = 17€."},
+    {"id":"pr04","thema":"prozent","frage":"Wie viel Prozent sind 15 von 60?","typ":"multiple","optionen":["25%","15%","30%","20%"],"loesung":"25%","erklaerung":"15 / 60 = 0,25 = 25%. Oder: 15 ist 1/4 von 60, und 1/4 sind 25%."},
+    {"id":"pr05","thema":"prozent","frage":"50% von einer Zahl sind 30. Wie groß ist die Zahl?","typ":"eingabe","loesung":"60","erklaerung":"50% sind die Hälfte. Wenn die Hälfte 30 ist, ist das Ganze 60."},
+    {"id":"pr06","thema":"prozent","frage":"Was sind 75% von 200?","typ":"multiple","optionen":["125","175","150","100"],"loesung":"150","erklaerung":"75% = 3/4. 200 : 4 = 50. 50 · 3 = 150."},
+    {"id":"pr07","thema":"prozent","frage":"Ein Laptop kostet 500€. Er wird um 20% teurer. Neuer Preis?","typ":"multiple","optionen":["520€","600€","580€","550€"],"loesung":"600€","erklaerung":"20% von 500€ = 100€. Neuer Preis: 500€ + 100€ = 600€."},
+    {"id":"pr08","thema":"prozent","frage":"Wie viel Prozent sind 45 von 90?","typ":"multiple","optionen":["45%","50%","90%","25%"],"loesung":"50%","erklaerung":"45 ist die Hälfte von 90, also 50%."},
+    {"id":"pr09","thema":"prozent","frage":"30% von 150 sind?","typ":"eingabe","loesung":"45","erklaerung":"30% von 150 = 150 · 0,3 = 45. Oder: 10% sind 15, mal 3 = 45."},
+    {"id":"pr10","thema":"prozent","frage":"Ein Preis von 80€ wird um 25% reduziert. Neuer Preis?","typ":"multiple","optionen":["60€","70€","55€","75€"],"loesung":"60€","erklaerung":"25% von 80€ = 20€. Neuer Preis: 80€ - 20€ = 60€."},
+    {"id":"pr11","thema":"prozent","frage":"Wie viel Prozent sind 3 von 12?","typ":"multiple","optionen":["25%","30%","20%","33%"],"loesung":"25%","erklaerung":"3/12 = 1/4 = 25%."},
+    {"id":"pr12","thema":"prozent","frage":"Von 200 Schülern sind 40% Mädchen. Wie viele Mädchen?","typ":"eingabe","loesung":"80","erklaerung":"40% von 200 = 200 · 0,4 = 80 Mädchen."},
+    {"id":"pr13","thema":"prozent","frage":"Was sind 5% von 400?","typ":"multiple","optionen":["20","40","25","50"],"loesung":"20","erklaerung":"5% = 1/20. Also 400 : 20 = 20."},
+    {"id":"pr14","thema":"prozent","frage":"Ein Buch kostet 15€, es wird 10% teurer. Neuer Preis?","typ":"multiple","optionen":["15,50€","16€","16,50€","17€"],"loesung":"16,50€","erklaerung":"10% von 15€ = 1,50€. Neuer Preis: 15€ + 1,50€ = 16,50€."},
+    {"id":"pr15","thema":"prozent","frage":"25% einer Zahl sind 40. Wie groß ist die Zahl?","typ":"eingabe","loesung":"160","erklaerung":"25% sind 1/4. Wenn 1/4 = 40, dann das Ganze = 40 · 4 = 160."},
+    {"id":"pr16","thema":"prozent","frage":"Wie viel Prozent sind 18 von 24?","typ":"multiple","optionen":["75%","70%","80%","60%"],"loesung":"75%","erklaerung":"18/24 = 3/4 = 75%."},
+    {"id":"pr17","thema":"prozent","frage":"15% von 60 sind?","typ":"eingabe","loesung":"9","erklaerung":"10% von 60 = 6, 5% = 3. Zusammen: 6 + 3 = 9. Oder: 60 · 0,15 = 9."},
+    {"id":"pr18","thema":"prozent","frage":"Ein Spiel war 50€, jetzt 35€. Wie viel Prozent Rabatt?","typ":"multiple","optionen":["30%","35%","20%","25%"],"loesung":"30%","erklaerung":"Rabatt = 15€. 15/50 = 0,3 = 30% Rabatt."},
+    {"id":"pr19","thema":"prozent","frage":"200% von 25 sind?","typ":"multiple","optionen":["25","50","75","100"],"loesung":"50","erklaerung":"200% = das Doppelte. 25 · 2 = 50."},
+    {"id":"pr20","thema":"prozent","frage":"Ein Handy kostet nach 20% Rabatt 320€. Originalpreis?","typ":"multiple","optionen":["400€","380€","420€","360€"],"loesung":"400€","erklaerung":"320€ entsprechen 80% (100% - 20%). Also 1% = 4€, 100% = 400€."},
+    {"id":"gl01","thema":"gleichungen","frage":"Löse: x + 5 = 12","typ":"eingabe","loesung":"7","erklaerung":"Auf beiden Seiten -5: x = 12 - 5 = 7."},
+    {"id":"gl02","thema":"gleichungen","frage":"Löse: x - 3 = 8","typ":"eingabe","loesung":"11","erklaerung":"Auf beiden Seiten +3: x = 8 + 3 = 11."},
+    {"id":"gl03","thema":"gleichungen","frage":"Löse: 2x = 14","typ":"eingabe","loesung":"7","erklaerung":"Beide Seiten durch 2: x = 14 : 2 = 7."},
+    {"id":"gl04","thema":"gleichungen","frage":"Löse: x / 4 = 3","typ":"eingabe","loesung":"12","erklaerung":"Beide Seiten mal 4: x = 3 · 4 = 12."},
+    {"id":"gl05","thema":"gleichungen","frage":"Löse: 3x + 2 = 11","typ":"eingabe","loesung":"3","erklaerung":"Erst -2: 3x = 9. Dann :3: x = 3."},
+    {"id":"gl06","thema":"gleichungen","frage":"Löse: 5x - 4 = 16","typ":"eingabe","loesung":"4","erklaerung":"Erst +4: 5x = 20. Dann :5: x = 4."},
+    {"id":"gl07","thema":"gleichungen","frage":"Löse: 2x + 3 = x + 8","typ":"eingabe","loesung":"5","erklaerung":"Beide Seiten -x: x + 3 = 8. Dann -3: x = 5."},
+    {"id":"gl08","thema":"gleichungen","frage":"Löse: 4x - 7 = 2x + 5","typ":"eingabe","loesung":"6","erklaerung":"Beide Seiten -2x: 2x - 7 = 5. +7: 2x = 12. :2: x = 6."},
+    {"id":"gl09","thema":"gleichungen","frage":"Löse: x + 7 = 2","typ":"eingabe","loesung":"-5","erklaerung":"Beide Seiten -7: x = 2 - 7 = -5."},
+    {"id":"gl10","thema":"gleichungen","frage":"Löse: 3(x - 2) = 9","typ":"eingabe","loesung":"5","erklaerung":"Klammer auflösen: 3x - 6 = 9. +6: 3x = 15. :3: x = 5."},
+    {"id":"gl11","thema":"gleichungen","frage":"Welche Zahl ist Lösung von 2x + 1 = 9?","typ":"multiple","optionen":["4","3","5","8"],"loesung":"4","erklaerung":"2x = 9 - 1 = 8. x = 8 : 2 = 4."},
+    {"id":"gl12","thema":"gleichungen","frage":"Löse: -x = 6","typ":"eingabe","loesung":"-6","erklaerung":"Beide Seiten mal -1: x = -6. (Das Minuszeichen gehört zu x.)"},
+    {"id":"gl13","thema":"gleichungen","frage":"Löse: 10 - x = 3","typ":"eingabe","loesung":"7","erklaerung":"Beide Seiten -10: -x = -7. Mal -1: x = 7."},
+    {"id":"gl14","thema":"gleichungen","frage":"Löse: 6x = -18","typ":"eingabe","loesung":"-3","erklaerung":"Beide Seiten :6: x = -18 : 6 = -3."},
+    {"id":"gl15","thema":"gleichungen","frage":"Welche Zahl erfüllt: x + x + 4 = 20?","typ":"eingabe","loesung":"8","erklaerung":"x + x = 2x. Also 2x + 4 = 20. -4: 2x = 16. :2: x = 8."},
+    {"id":"gl16","thema":"gleichungen","frage":"Löse: 2(x + 3) = 14","typ":"eingabe","loesung":"4","erklaerung":"Klammer: 2x + 6 = 14. -6: 2x = 8. :2: x = 4."},
+    {"id":"gl17","thema":"gleichungen","frage":"Löse: 5x + 2 = 3x + 10","typ":"eingabe","loesung":"4","erklaerung":"-3x: 2x + 2 = 10. -2: 2x = 8. :2: x = 4."},
+    {"id":"gl18","thema":"gleichungen","frage":"Eine Zahl mal 3, dann +5, ergibt 20. Wie heißt die Zahl?","typ":"eingabe","loesung":"5","erklaerung":"3x + 5 = 20. -5: 3x = 15. :3: x = 5."},
+    {"id":"gl19","thema":"gleichungen","frage":"Löse: x/2 + 1 = 5","typ":"eingabe","loesung":"8","erklaerung":"-1: x/2 = 4. Mal 2: x = 8."},
+    {"id":"gl20","thema":"gleichungen","frage":"Löse: 7x - 14 = 0","typ":"eingabe","loesung":"2","erklaerung":"+14: 7x = 14. :7: x = 2."},
+    {"id":"dr01","thema":"dreisatz","frage":"3 Brötchen kosten 1,50€. Was kosten 5 Brötchen?","typ":"multiple","optionen":["2,50€","2,00€","3,00€","1,80€"],"loesung":"2,50€","erklaerung":"1 Brötchen = 1,50€ : 3 = 0,50€. 5 Brötchen = 5 · 0,50€ = 2,50€."},
+    {"id":"dr02","thema":"dreisatz","frage":"4 Arbeiter brauchen 6 Stunden. Wie lange brauchen 8 Arbeiter? (gleicher Aufwand)","typ":"multiple","optionen":["3 Stunden","12 Stunden","4 Stunden","6 Stunden"],"loesung":"3 Stunden","erklaerung":"Doppelt so viele Arbeiter → halbe Zeit. 6 : 2 = 3 Stunden. (Umgekehrter Dreisatz!)"},
+    {"id":"dr03","thema":"dreisatz","frage":"2 kg Äpfel kosten 3€. Was kosten 5 kg?","typ":"multiple","optionen":["6€","7€","7,50€","8€"],"loesung":"7,50€","erklaerung":"1 kg = 3€ : 2 = 1,50€. 5 kg = 5 · 1,50€ = 7,50€."},
+    {"id":"dr04","thema":"dreisatz","frage":"Ein Auto fährt in 2 Stunden 160 km. Wie weit in 5 Stunden?","typ":"eingabe","loesung":"400","erklaerung":"In 1 Stunde: 160 : 2 = 80 km. In 5 Stunden: 5 · 80 = 400 km."},
+    {"id":"dr05","thema":"dreisatz","frage":"6 Hefte kosten 9€. Was kosten 10 Hefte?","typ":"multiple","optionen":["12€","15€","18€","14€"],"loesung":"15€","erklaerung":"1 Heft = 9€ : 6 = 1,50€. 10 Hefte = 15€."},
+    {"id":"dr06","thema":"dreisatz","frage":"5 Leute brauchen 4 Tage für eine Arbeit. Wie viele Tage brauchen 10 Leute?","typ":"multiple","optionen":["2 Tage","8 Tage","4 Tage","1 Tag"],"loesung":"2 Tage","erklaerung":"Doppelt so viele → halbe Zeit: 4 : 2 = 2 Tage."},
+    {"id":"dr07","thema":"dreisatz","frage":"3 Liter Saft kosten 4,50€. Was kosten 7 Liter?","typ":"multiple","optionen":["10,50€","9€","12€","11€"],"loesung":"10,50€","erklaerung":"1 L = 4,50€ : 3 = 1,50€. 7 L = 7 · 1,50€ = 10,50€."},
+    {"id":"dr08","thema":"dreisatz","frage":"Ein Radfahrer legt in 15 min 5 km zurück. Wie weit in 1 Stunde?","typ":"eingabe","loesung":"20","erklaerung":"1 Stunde = 60 min = 4 · 15 min. Also 4 · 5 km = 20 km."},
+    {"id":"dr09","thema":"dreisatz","frage":"8 Kugeln Eis kosten 12€. Was kosten 3 Kugeln?","typ":"multiple","optionen":["4,50€","3€","5€","6€"],"loesung":"4,50€","erklaerung":"1 Kugel = 12€ : 8 = 1,50€. 3 Kugeln = 3 · 1,50€ = 4,50€."},
+    {"id":"dr10","thema":"dreisatz","frage":"2 Pumpen füllen ein Becken in 6 Stunden. Wie lange mit 3 Pumpen?","typ":"multiple","optionen":["4 Stunden","9 Stunden","3 Stunden","2 Stunden"],"loesung":"4 Stunden","erklaerung":"Umgekehrter Dreisatz: 2·6 = 12 Pumpenstunden. 12 : 3 = 4 Stunden."},
+    {"id":"dr11","thema":"dreisatz","frage":"4 m Stoff kosten 20€. Wie viele Meter bekommt man für 35€?","typ":"eingabe","loesung":"7","erklaerung":"1 m = 20€ : 4 = 5€. 35€ : 5€ = 7 m."},
+    {"id":"dr12","thema":"dreisatz","frage":"Ein Bus fährt 60 km in 45 min. Wie weit in 1,5 Stunden?","typ":"multiple","optionen":["90 km","100 km","120 km","80 km"],"loesung":"120 km","erklaerung":"1,5 h = 90 min = 2 · 45 min. Also 2 · 60 km = 120 km."},
+    {"id":"dr13","thema":"dreisatz","frage":"7 kg Mehl kosten 14€. Was kostet 1 kg?","typ":"eingabe","loesung":"2","erklaerung":"14€ : 7 = 2€ pro kg."},
+    {"id":"dr14","thema":"dreisatz","frage":"Eine Klasse isst in 3 Tagen 24 Äpfel. In wie vielen Tagen 40 Äpfel?","typ":"eingabe","loesung":"5","erklaerung":"Pro Tag: 24 : 3 = 8 Äpfel. 40 : 8 = 5 Tage."},
+    {"id":"dr15","thema":"dreisatz","frage":"12 gleiche Stifte kosten 6€. Was kosten 5 Stifte?","typ":"multiple","optionen":["2,50€","2€","3€","3,50€"],"loesung":"2,50€","erklaerung":"1 Stift = 6€ : 12 = 0,50€. 5 Stifte = 2,50€."},
+    {"id":"dr16","thema":"dreisatz","frage":"3 Maler brauchen 8 Stunden. Wie lange brauchen 6 Maler?","typ":"multiple","optionen":["4 Stunden","16 Stunden","6 Stunden","2 Stunden"],"loesung":"4 Stunden","erklaerung":"Doppelt so viele Maler → halbe Zeit: 8 : 2 = 4 Stunden."},
+    {"id":"dr17","thema":"dreisatz","frage":"5 L Farbe reichen für 40 m². Für wie viele m² reichen 8 L?","typ":"eingabe","loesung":"64","erklaerung":"1 L = 40 : 5 = 8 m². 8 L = 8 · 8 = 64 m²."},
+    {"id":"dr18","thema":"dreisatz","frage":"Ein Zug fährt 300 km in 4 Stunden. Wie weit in 6 Stunden?","typ":"eingabe","loesung":"450","erklaerung":"Pro Stunde: 300 : 4 = 75 km. In 6 Stunden: 6 · 75 = 450 km."},
+    {"id":"dr19","thema":"dreisatz","frage":"6 Kekse reichen für 3 Kinder. Für wie viele Kinder reichen 10 Kekse?","typ":"eingabe","loesung":"5","erklaerung":"Pro Kind: 6 : 3 = 2 Kekse. 10 : 2 = 5 Kinder."},
+    {"id":"dr20","thema":"dreisatz","frage":"2 Wasserhähne füllen eine Wanne in 10 Minuten. Wie lange mit 5 Wasserhähnen?","typ":"multiple","optionen":["4 Minuten","25 Minuten","5 Minuten","2 Minuten"],"loesung":"4 Minuten","erklaerung":"Umgekehrt: 2·10 = 20 Hahnminuten. 20 : 5 = 4 Minuten."},
+    {"id":"ge01","thema":"geometrie","frage":"Ein Quadrat hat die Seitenlänge 6 cm. Wie groß ist der Umfang?","typ":"eingabe","loesung":"24","erklaerung":"Umfang Quadrat = 4 · Seite = 4 · 6 = 24 cm."},
+    {"id":"ge02","thema":"geometrie","frage":"Ein Quadrat hat die Seitenlänge 5 cm. Wie groß ist die Fläche?","typ":"eingabe","loesung":"25","erklaerung":"Fläche Quadrat = Seite · Seite = 5 · 5 = 25 cm²."},
+    {"id":"ge03","thema":"geometrie","frage":"Ein Rechteck ist 8 cm lang und 3 cm breit. Umfang?","typ":"multiple","optionen":["22 cm","24 cm","11 cm","14 cm"],"loesung":"22 cm","erklaerung":"Umfang = 2 · (Länge + Breite) = 2 · (8 + 3) = 2 · 11 = 22 cm."},
+    {"id":"ge04","thema":"geometrie","frage":"Ein Rechteck: Länge 7 cm, Breite 4 cm. Fläche?","typ":"eingabe","loesung":"28","erklaerung":"Fläche Rechteck = Länge · Breite = 7 · 4 = 28 cm²."},
+    {"id":"ge05","thema":"geometrie","frage":"Wie viele Grad hat ein rechter Winkel?","typ":"multiple","optionen":["45°","90°","180°","60°"],"loesung":"90°","erklaerung":"Ein rechter Winkel ist genau 90°. Erkennbar am kleinen Kästchen im Winkel."},
+    {"id":"ge06","thema":"geometrie","frage":"Wie viele Grad hat ein gestreckter Winkel?","typ":"multiple","optionen":["90°","360°","180°","270°"],"loesung":"180°","erklaerung":"Ein gestreckter Winkel ist eine gerade Linie: 180°."},
+    {"id":"ge07","thema":"geometrie","frage":"Wie viele Grad hat ein Vollwinkel?","typ":"eingabe","loesung":"360","erklaerung":"Ein Vollwinkel (ganzer Kreis) hat 360°."},
+    {"id":"ge08","thema":"geometrie","frage":"Die Winkelsumme im Dreieck beträgt?","typ":"multiple","optionen":["90°","180°","360°","270°"],"loesung":"180°","erklaerung":"In jedem Dreieck ist die Summe der drei Innenwinkel immer 180°."},
+    {"id":"ge09","thema":"geometrie","frage":"In einem Dreieck sind zwei Winkel 50° und 60°. Wie groß ist der dritte?","typ":"eingabe","loesung":"70","erklaerung":"Winkelsumme = 180°. Dritter Winkel = 180° - 50° - 60° = 70°."},
+    {"id":"ge10","thema":"geometrie","frage":"Die Winkelsumme im Viereck beträgt?","typ":"multiple","optionen":["180°","360°","270°","720°"],"loesung":"360°","erklaerung":"In jedem Viereck ist die Summe der vier Innenwinkel 360°."},
+    {"id":"ge11","thema":"geometrie","frage":"Ein Würfel hat die Kantenlänge 4 cm. Volumen?","typ":"eingabe","loesung":"64","erklaerung":"Volumen Würfel = Kante³ = 4 · 4 · 4 = 64 cm³."},
+    {"id":"ge12","thema":"geometrie","frage":"Ein Quadrat hat den Umfang 20 cm. Wie lang ist eine Seite?","typ":"eingabe","loesung":"5","erklaerung":"Seite = Umfang : 4 = 20 : 4 = 5 cm."},
+    {"id":"ge13","thema":"geometrie","frage":"Ein Rechteck hat Fläche 24 cm² und Länge 6 cm. Wie breit?","typ":"eingabe","loesung":"4","erklaerung":"Breite = Fläche : Länge = 24 : 6 = 4 cm."},
+    {"id":"ge14","thema":"geometrie","frage":"Ein gleichseitiges Dreieck hat welche Innenwinkel?","typ":"multiple","optionen":["je 45°","je 60°","je 90°","je 30°"],"loesung":"je 60°","erklaerung":"Alle drei Winkel sind gleich, Summe 180°. Also 180 : 3 = 60° pro Winkel."},
+    {"id":"ge15","thema":"geometrie","frage":"Ein Kreis hat den Radius 5 cm. Wie groß ist der Durchmesser?","typ":"eingabe","loesung":"10","erklaerung":"Durchmesser = 2 · Radius = 2 · 5 = 10 cm."},
+    {"id":"ge16","thema":"geometrie","frage":"Wie viele Ecken hat ein Würfel?","typ":"multiple","optionen":["6","8","12","4"],"loesung":"8","erklaerung":"Ein Würfel hat 8 Ecken, 12 Kanten und 6 Flächen."},
+    {"id":"ge17","thema":"geometrie","frage":"Ein Quader: Länge 5 cm, Breite 3 cm, Höhe 2 cm. Volumen?","typ":"eingabe","loesung":"30","erklaerung":"Volumen Quader = L · B · H = 5 · 3 · 2 = 30 cm³."},
+    {"id":"ge18","thema":"geometrie","frage":"Wie heißt ein Dreieck mit drei gleichen Seiten?","typ":"multiple","optionen":["Gleichschenklig","Gleichseitig","Rechtwinklig","Stumpfwinklig"],"loesung":"Gleichseitig","erklaerung":"Drei gleiche Seiten = gleichseitig. Zwei gleiche Seiten = gleichschenklig."},
+    {"id":"ge19","thema":"geometrie","frage":"Ein Rechteck hat Umfang 30 cm, Länge 10 cm. Wie breit?","typ":"eingabe","loesung":"5","erklaerung":"Umfang = 2·(L+B). 30 = 2·(10+B). 15 = 10+B. B = 5 cm."},
+    {"id":"ge20","thema":"geometrie","frage":"Welcher Winkel ist spitz?","typ":"multiple","optionen":["30°","90°","120°","180°"],"loesung":"30°","erklaerung":"Spitz = kleiner als 90°. Also 30°. (90° = recht, größer 90° = stumpf)"},
+    {"id":"qz01","thema":"quadratzahlen","frage":"Berechne: 10²","typ":"eingabe","loesung":"100","erklaerung":"10² = 10 · 10 = 100."},
+    {"id":"qz02","thema":"quadratzahlen","frage":"Berechne: 12²","typ":"eingabe","loesung":"144","erklaerung":"12² = 12 · 12 = 144."},
+    {"id":"qz03","thema":"quadratzahlen","frage":"Berechne: 15²","typ":"eingabe","loesung":"225","erklaerung":"15² = 15 · 15 = 225."},
+    {"id":"qz04","thema":"quadratzahlen","frage":"Berechne: 20²","typ":"eingabe","loesung":"400","erklaerung":"20² = 20 · 20 = 400."},
+    {"id":"qz05","thema":"quadratzahlen","frage":"Berechne: 25²","typ":"eingabe","loesung":"625","erklaerung":"25² = 25 · 25 = 625."},
+    {"id":"qz06","thema":"quadratzahlen","frage":"Berechne: 11²","typ":"eingabe","loesung":"121","erklaerung":"11² = 11 · 11 = 121."},
+    {"id":"qz07","thema":"quadratzahlen","frage":"Berechne: 17²","typ":"eingabe","loesung":"289","erklaerung":"17² = 17 · 17 = 289."},
+    {"id":"qz08","thema":"quadratzahlen","frage":"Berechne: 19²","typ":"eingabe","loesung":"361","erklaerung":"19² = 19 · 19 = 361."},
+    {"id":"qz09","thema":"quadratzahlen","frage":"Berechne: 14²","typ":"eingabe","loesung":"196","erklaerung":"14² = 14 · 14 = 196."},
+    {"id":"qz10","thema":"quadratzahlen","frage":"Berechne: 16²","typ":"eingabe","loesung":"256","erklaerung":"16² = 16 · 16 = 256."},
+    {"id":"qz11","thema":"quadratzahlen","frage":"Berechne: 13²","typ":"eingabe","loesung":"169","erklaerung":"13² = 13 · 13 = 169."},
+    {"id":"qz12","thema":"quadratzahlen","frage":"Berechne: 18²","typ":"eingabe","loesung":"324","erklaerung":"18² = 18 · 18 = 324."},
+    {"id":"qz13","thema":"quadratzahlen","frage":"Welche Zahl ergibt quadriert 169?","typ":"eingabe","loesung":"13","erklaerung":"13² = 169, also ist die gesuchte Zahl 13."},
+    {"id":"qz14","thema":"quadratzahlen","frage":"Welche Zahl ergibt quadriert 256?","typ":"eingabe","loesung":"16","erklaerung":"16² = 256, also ist die gesuchte Zahl 16."},
+    {"id":"qz15","thema":"quadratzahlen","frage":"Welche Zahl ergibt quadriert 625?","typ":"eingabe","loesung":"25","erklaerung":"25² = 625, also ist die gesuchte Zahl 25."},
+    {"id":"qz16","thema":"quadratzahlen","frage":"Welche Zahl ergibt quadriert 400?","typ":"eingabe","loesung":"20","erklaerung":"20² = 400, also ist die gesuchte Zahl 20."},
+    {"id":"qz17","thema":"quadratzahlen","frage":"Berechne: 15² − 12²","typ":"multiple","optionen":["81","69","91","371"],"loesung":"81","erklaerung":"15² = 225, 12² = 144. 225 − 144 = 81."},
+    {"id":"qz18","thema":"quadratzahlen","frage":"Welche Zahl ergibt quadriert 289?","typ":"eingabe","loesung":"17","erklaerung":"17² = 289, also ist die gesuchte Zahl 17."},
+    {"id":"qz19","thema":"quadratzahlen","frage":"Berechne: 20² − 19²","typ":"multiple","optionen":["39","29","41","761"],"loesung":"39","erklaerung":"20² = 400, 19² = 361. 400 − 361 = 39."},
+    {"id":"qz20","thema":"quadratzahlen","frage":"Welche Zahl ergibt quadriert 324?","typ":"eingabe","loesung":"18","erklaerung":"18² = 324, also ist die gesuchte Zahl 18."},
+    {"id":"te01","thema":"terme","frage":"Fasse zusammen: 3a + 5b − a + 2b","typ":"multiple","optionen":["2a + 7b","3a + 7b","2a + 5b","4a + 7b"],"loesung":"2a + 7b","erklaerung":"a-Terme: 3a − a = 2a. b-Terme: 5b + 2b = 7b. Ergebnis: 2a + 7b."},
+    {"id":"te02","thema":"terme","frage":"Fasse zusammen: 6x − 2y + x + 4y","typ":"multiple","optionen":["7x + 2y","7x − 2y","5x + 2y","7x + 6y"],"loesung":"7x + 2y","erklaerung":"x-Terme: 6x + x = 7x. y-Terme: −2y + 4y = 2y. Ergebnis: 7x + 2y."},
+    {"id":"te03","thema":"terme","frage":"Fasse zusammen: 9m − 4n + 3m + n","typ":"multiple","optionen":["12m − 3n","12m + 3n","6m − 3n","12m − 5n"],"loesung":"12m − 3n","erklaerung":"m-Terme: 9m + 3m = 12m. n-Terme: −4n + n = −3n. Ergebnis: 12m − 3n."},
+    {"id":"te04","thema":"terme","frage":"Fasse zusammen: 5a − 3b + 2a − b","typ":"multiple","optionen":["7a − 4b","7a − 3b","3a − 4b","7a + 4b"],"loesung":"7a − 4b","erklaerung":"a-Terme: 5a + 2a = 7a. b-Terme: −3b − b = −4b. Ergebnis: 7a − 4b."},
+    {"id":"te05","thema":"terme","frage":"Fasse zusammen: 4x + 3y − 2z + x − y + 2z","typ":"multiple","optionen":["5x + 2y","5x + 2y + 4z","5x − 2y","3x + 2y"],"loesung":"5x + 2y","erklaerung":"x: 4x+x=5x. y: 3y−y=2y. z: −2z+2z=0. Ergebnis: 5x + 2y."},
+    {"id":"te06","thema":"terme","frage":"Fasse zusammen: 8u − 5v + 3w − 3u + 2v − w","typ":"multiple","optionen":["5u − 3v + 2w","5u + 3v + 2w","5u − 3v − 2w","8u − 3v + 2w"],"loesung":"5u − 3v + 2w","erklaerung":"u: 8u−3u=5u. v: −5v+2v=−3v. w: 3w−w=2w. Ergebnis: 5u − 3v + 2w."},
+    {"id":"te07","thema":"terme","frage":"Fasse zusammen: 6p + 4q − (2p + 3q)","typ":"multiple","optionen":["4p + q","4p + 7q","4p − q","8p + q"],"loesung":"4p + q","erklaerung":"Klammer auflösen: 6p + 4q − 2p − 3q. p: 6p−2p=4p. q: 4q−3q=q. Ergebnis: 4p + q."},
+    {"id":"te08","thema":"terme","frage":"Fasse zusammen: 4m + 3n − 2m² + 6m − n + m²","typ":"multiple","optionen":["10m + 2n − m²","10m + 2n − 2m²","10m + 3n − m²","4m + 2n − m²"],"loesung":"10m + 2n − m²","erklaerung":"m: 4m+6m=10m. n: 3n−n=2n. m²: −2m²+m²=−m². Ergebnis: 10m + 2n − m²."},
+    {"id":"te09","thema":"terme","frage":"Fasse zusammen: 7x − 3y + 2z − 2x + y − z","typ":"multiple","optionen":["5x − 2y + z","5x + 2y + z","5x − 2y − z","9x − 2y + z"],"loesung":"5x − 2y + z","erklaerung":"x: 7x−2x=5x. y: −3y+y=−2y. z: 2z−z=z. Ergebnis: 5x − 2y + z."},
+    {"id":"te10","thema":"terme","frage":"Fasse zusammen: 11a + 5b − (4a − 2b) + 3a","typ":"multiple","optionen":["10a + 7b","10a + 3b","10a − 7b","4a + 7b"],"loesung":"10a + 7b","erklaerung":"Klammer: 11a+5b−4a+2b+3a. a: 11−4+3=10. b: 5+2=7. Ergebnis: 10a + 7b."},
+    {"id":"te11","thema":"terme","frage":"Fasse zusammen: 5m² + 4n − 2m² + 3n","typ":"multiple","optionen":["3m² + 7n","5m² + 7n","3m² + 4n","7m² + 7n"],"loesung":"3m² + 7n","erklaerung":"m²: 5m²−2m²=3m². n: 4n+3n=7n. Ergebnis: 3m² + 7n."},
+    {"id":"te12","thema":"terme","frage":"Fasse zusammen: 3x + 2y − 3·(x − y)","typ":"multiple","optionen":["5y","6x + 5y","5y − 6x","3y"],"loesung":"5y","erklaerung":"Klammer ausmultiplizieren: 3x + 2y − 3x + 3y. x: 3x−3x=0. y: 2y+3y=5y. Ergebnis: 5y."},
+    {"id":"te13","thema":"terme","frage":"Fasse zusammen: 8u − 6v + 4w − 5u − 3w + 2v","typ":"multiple","optionen":["3u − 4v + w","3u + 4v + w","3u − 4v − w","8u − 4v + w"],"loesung":"3u − 4v + w","erklaerung":"u: 8u−5u=3u. v: −6v+2v=−4v. w: 4w−3w=w. Ergebnis: 3u − 4v + w."},
+    {"id":"te14","thema":"terme","frage":"Fasse zusammen: 6a + 4b − (2a + b) + 5b","typ":"multiple","optionen":["4a + 8b","4a + 3b","6a + 8b","4a − 8b"],"loesung":"4a + 8b","erklaerung":"Klammer: 6a+4b−2a−b+5b. a: 6a−2a=4a. b: 4b−b+5b=8b. Ergebnis: 4a + 8b."},
+    {"id":"te15","thema":"terme","frage":"Fasse zusammen: 2x + 5y + 3z − x − 2y − 2z","typ":"multiple","optionen":["x + 3y + z","x + 3y − z","2x + 3y + z","x − 3y + z"],"loesung":"x + 3y + z","erklaerung":"x: 2x−x=x. y: 5y−2y=3y. z: 3z−2z=z. Ergebnis: x + 3y + z."},
+    {"id":"te16","thema":"terme","frage":"Fasse zusammen: 4m² − 3n + 2m² + 6n − m²","typ":"multiple","optionen":["5m² + 3n","5m² − 3n","5m² + 6n","3m² + 3n"],"loesung":"5m² + 3n","erklaerung":"m²: 4+2−1=5 → 5m². n: −3+6=3 → 3n. Ergebnis: 5m² + 3n."},
+    {"id":"te17","thema":"terme","frage":"Fasse zusammen: 9x − 4y − (5x − 3y)","typ":"multiple","optionen":["4x − y","4x + y","4x − 7y","14x − y"],"loesung":"4x − y","erklaerung":"Klammer auflösen: 9x−4y−5x+3y. x: 9x−5x=4x. y: −4y+3y=−y. Ergebnis: 4x − y."},
+    {"id":"te18","thema":"terme","frage":"Fasse zusammen: 7p − 3q + 4r − 2p + q − 3r","typ":"multiple","optionen":["5p − 2q + r","5p + 2q + r","5p − 2q − r","7p − 2q + r"],"loesung":"5p − 2q + r","erklaerung":"p: 7p−2p=5p. q: −3q+q=−2q. r: 4r−3r=r. Ergebnis: 5p − 2q + r."},
+    {"id":"te19","thema":"terme","frage":"Fasse zusammen: 3a + 7b − 2·(a + 3b)","typ":"multiple","optionen":["a + b","a − b","3a + b","a + 7b"],"loesung":"a + b","erklaerung":"Klammer: 3a+7b−2a−6b. a: 3a−2a=a. b: 7b−6b=b. Ergebnis: a + b."},
+    {"id":"te20","thema":"terme","frage":"Fasse zusammen: 5x + 4y − 3z − (2x − y + 2z)","typ":"multiple","optionen":["3x + 5y − 5z","3x + 3y − 5z","3x + 5y + 5z","5x + 5y − 5z"],"loesung":"3x + 5y − 5z","erklaerung":"Klammer: 5x+4y−3z−2x+y−2z. x: 5−2=3. y: 4+1=5. z: −3−2=−5. Ergebnis: 3x + 5y − 5z."},
+    {"id":"gl21","thema":"gleichungen","frage":"Löse: 4x + 9 = x + 24","typ":"eingabe","loesung":"5","erklaerung":"Beide Seiten −x: 3x + 9 = 24. −9: 3x = 15. :3: x = 5."},
+    {"id":"gl22","thema":"gleichungen","frage":"Löse: 5·(x + 2) = 30","typ":"eingabe","loesung":"4","erklaerung":"Klammer: 5x + 10 = 30. −10: 5x = 20. :5: x = 4."},
+    {"id":"gl23","thema":"gleichungen","frage":"Löse: 63 / x = 9","typ":"eingabe","loesung":"7","erklaerung":"Beide Seiten · x: 63 = 9x. :9: x = 7."},
+    {"id":"gl24","thema":"gleichungen","frage":"Löse: x / 6 = 4","typ":"eingabe","loesung":"24","erklaerung":"Beide Seiten · 6: x = 24."},
+    {"id":"gl25","thema":"gleichungen","frage":"Löse: x² − 19 = 81","typ":"eingabe","loesung":"10","alternativen":["-10"],"erklaerung":"x² = 81 + 19 = 100. Wurzel: x = 10 (oder −10)."},
+    {"id":"gl26","thema":"gleichungen","frage":"Löse: 2x² = 98","typ":"eingabe","loesung":"7","alternativen":["-7"],"erklaerung":"x² = 98 : 2 = 49. Wurzel: x = 7 (oder −7)."},
+    {"id":"gl27","thema":"gleichungen","frage":"Löse: x / 3 + 5 = 11","typ":"eingabe","loesung":"18","erklaerung":"−5: x/3 = 6. · 3: x = 18."},
+    {"id":"gl28","thema":"gleichungen","frage":"Löse: 8x − 3 = 5x + 15","typ":"eingabe","loesung":"6","erklaerung":"−5x: 3x − 3 = 15. +3: 3x = 18. :3: x = 6."},
+    {"id":"gl29","thema":"gleichungen","frage":"Löse: 4·(2x − 3) = 20","typ":"eingabe","loesung":"4","erklaerung":"Klammer: 8x − 12 = 20. +12: 8x = 32. :8: x = 4."},
+    {"id":"gl30","thema":"gleichungen","frage":"Löse: 40 / x = 5","typ":"eingabe","loesung":"8","erklaerung":"Beide Seiten · x: 40 = 5x. :5: x = 8."}
+  ]
+}
+</script>
+
+<!-- Feedback-Banner -->
+<div class="feedback" id="feedback">
+  <div class="feedback-title" id="feedbackTitle">Richtig! 🎉</div>
+  <div class="feedback-body" id="feedbackBody"></div>
+  <button class="btn big" id="feedbackBtn" onclick="nextQuestion()">WEITER</button>
+</div>
+
+<script>
+// =========================================================
+// MatheQuest – State & Storage
+// =========================================================
+const STORAGE_KEY = 'mathequest_v1';
+
+const defaultState = {
+  name: '',
+  lehrerNummer: '', // WhatsApp-Nummer des Nachhilfelehrers, nur lokal gespeichert
+  taskCount: 5,
+  theme: 'auto',
+  notifications: false,
+  streak: 0,
+  bestStreak: 0,
+  lastDay: null, // Datum des letzten abgeschlossenen Tages
+  totalAnswered: 0,
+  totalCorrect: 0,
+  topicStats: {}, // { bruchrechnen: {correct: x, total: y} ... }
+  dayHistory: [], // Liste von Datumsstrings
+  todayDate: null,
+  todayProgress: { index: 0, correct: 0, firstTryCorrect: 0, done: false, questionIds: [] }
+};
+
+let state = loadState();
+let aufgabenData = null;
+let currentQuestion = null;
+let currentAnswered = false;
+let currentWasFirstTry = true;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {...defaultState};
+    const loaded = JSON.parse(raw);
+    return {...defaultState, ...loaded};
+  } catch(e) { return {...defaultState}; }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// =========================================================
+// Date utilities
+// =========================================================
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dateDiffDays(a, b) {
+  const d1 = new Date(a), d2 = new Date(b);
+  return Math.round((d2 - d1) / 86400000);
+}
+
+// =========================================================
+// Tägliche Aufgaben-Auswahl (deterministisch aus Datum)
+// =========================================================
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) { h = ((h<<5)-h) + s.charCodeAt(i); h |= 0; }
+  return Math.abs(h);
+}
+function pickDailyQuestions(dateStr, count) {
+  const themes = Object.keys(aufgabenData.themen);
+  const questions = [];
+  const used = new Set();
+  // Eine Aufgabe pro Thema, dann auffüllen
+  const shuffledThemes = [...themes].sort((a,b) => hashStr(dateStr + a) - hashStr(dateStr + b));
+  for (let i = 0; i < count; i++) {
+    const theme = shuffledThemes[i % shuffledThemes.length];
+    const poolForTheme = aufgabenData.aufgaben.filter(q => q.thema === theme && !used.has(q.id));
+    if (poolForTheme.length === 0) {
+      // Falls Thema erschöpft, aus allen ungenutzten wählen
+      const allUnused = aufgabenData.aufgaben.filter(q => !used.has(q.id));
+      if (allUnused.length === 0) break;
+      const idx = hashStr(dateStr + i) % allUnused.length;
+      const q = allUnused[idx];
+      used.add(q.id);
+      questions.push(q);
+    } else {
+      const idx = hashStr(dateStr + i + theme) % poolForTheme.length;
+      const q = poolForTheme[idx];
+      used.add(q.id);
+      questions.push(q);
+    }
+  }
+  return questions;
+}
+
+function ensureToday() {
+  const today = todayStr();
+  if (state.todayDate !== today) {
+    state.todayDate = today;
+    state.todayProgress = { index: 0, correct: 0, firstTryCorrect: 0, done: false, questionIds: [] };
+    saveState();
+  }
+}
+
+// =========================================================
+// Render: Home
+// =========================================================
+function renderHome() {
+  if (!state.name) return;
+  ensureToday();
+  document.getElementById('greeting').textContent = `Hey, ${state.name}! 👋`;
+  const msgs = [
+    'Bereit für deine Mathe-Challenge?',
+    'Lass uns loslegen – du schaffst das!',
+    'Mathe-Zeit! Jeder Tag macht dich besser.',
+    'Ein kleiner Schritt heute, großer Fortschritt morgen.',
+    'Zeig den Zahlen, wer der Boss ist!'
+  ];
+  document.getElementById('motivation').textContent = msgs[new Date().getDate() % msgs.length];
+
+  const streakBadge = document.getElementById('streakBadge');
+  document.getElementById('streakNum').textContent = state.streak;
+  streakBadge.classList.toggle('inactive', state.streak === 0);
+
+  const count = state.taskCount;
+  const done = state.todayProgress.index;
+  const progress = Math.min(100, (done / count) * 100);
+  document.getElementById('todayProgress').style.width = progress + '%';
+  document.getElementById('todayText').textContent = state.todayProgress.done
+    ? `✓ Heute geschafft: ${state.todayProgress.correct}/${count}`
+    : `${done} von ${count} geschafft`;
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('de-DE', {weekday:'short', day:'numeric', month:'short'});
+
+  const startBtn = document.getElementById('startBtn');
+  if (state.todayProgress.done) {
+    startBtn.textContent = '✅ HEUTE SCHON GESCHAFFT';
+    startBtn.disabled = true;
+  } else if (done > 0) {
+    startBtn.textContent = '▶ WEITERMACHEN';
+    startBtn.disabled = false;
+  } else {
+    startBtn.textContent = '▶ HEUTIGE CHALLENGE STARTEN';
+    startBtn.disabled = false;
+  }
+
+  // Themen-Grid
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  Object.entries(aufgabenData.themen).forEach(([key, info]) => {
+    const st = state.topicStats[key] || { correct: 0, total: 0 };
+    const pct = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+    const el = document.createElement('div');
+    el.className = 'topic-chip';
+    el.innerHTML = `
+      <span class="emoji">${info.emoji}</span>
+      <div class="name">${info.name}</div>
+      <div class="stat">${st.total ? pct + '% richtig' : 'Noch nicht geübt'}</div>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+// =========================================================
+// Quiz-Logik
+// =========================================================
+function startQuiz() {
+  ensureToday();
+  if (state.todayProgress.done) return;
+  if (state.todayProgress.questionIds.length === 0) {
+    const qs = pickDailyQuestions(todayStr(), state.taskCount);
+    state.todayProgress.questionIds = qs.map(q => q.id);
+    saveState();
+  }
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const idx = state.todayProgress.index;
+  const total = state.taskCount;
+  if (idx >= total) {
+    document.getElementById('quizProgress').style.width = '100%';
+    setTimeout(finishQuiz, 350);
+    return;
+  }
+  const qId = state.todayProgress.questionIds[idx];
+  const q = aufgabenData.aufgaben.find(x => x.id === qId);
+  currentQuestion = q;
+  currentAnswered = false;
+  currentWasFirstTry = true;
+
+  document.getElementById('quizProgress').style.width = (((idx + 1) / total) * 100) + '%';
+  const theme = aufgabenData.themen[q.thema];
+  const html = `
+    <div class="quiz-topic">${theme.emoji} ${theme.name}</div>
+    <div class="quiz-question">${escapeHtml(q.frage)}</div>
+    <div id="answerArea"></div>
+  `;
+  document.getElementById('quiz-content').innerHTML = html;
+  const area = document.getElementById('answerArea');
+  if (q.typ === 'multiple') {
+    const opts = document.createElement('div');
+    opts.className = 'options';
+    q.optionen.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.textContent = opt;
+      btn.onclick = () => submitMultiple(btn, opt);
+      opts.appendChild(btn);
+    });
+    area.appendChild(opts);
+  } else {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <input class="input-answer" id="inputAnswer" placeholder="Deine Antwort..." autocomplete="off" inputmode="text">
+      <button class="btn big" onclick="submitInput()">ÜBERPRÜFEN</button>
+    `;
+    area.appendChild(wrapper);
+    setTimeout(() => document.getElementById('inputAnswer').focus(), 100);
+    document.getElementById('inputAnswer').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitInput();
+    });
+  }
+  hideFeedback();
+}
+
+function submitMultiple(btn, value) {
+  if (currentAnswered) return;
+  const correct = value === currentQuestion.loesung;
+  document.querySelectorAll('.option').forEach(o => {
+    o.disabled = true;
+    if (o.textContent === currentQuestion.loesung) o.classList.add('correct');
+  });
+  if (!correct) btn.classList.add('wrong');
+  handleAnswer(correct);
+}
+
+function normalizeAnswer(s) {
+  return String(s).trim().toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/,/g, '.')
+    .replace(/(km|cm²|cm³|cm|m²|m³|m|€|euro|%|°|grad|liter|l|kg|g)$/g, '');
+}
+
+function submitInput() {
+  if (currentAnswered) return;
+  const input = document.getElementById('inputAnswer');
+  const val = input.value.trim();
+  if (!val) return;
+  const correct = normalizeAnswer(val) === normalizeAnswer(currentQuestion.loesung)
+    || (currentQuestion.alternativen || []).some(a => normalizeAnswer(a) === normalizeAnswer(val));
+  input.disabled = true;
+  input.classList.add(correct ? 'correct' : 'wrong');
+  handleAnswer(correct);
+}
+
+function handleAnswer(correct) {
+  currentAnswered = true;
+  // Statistik nur beim ersten Versuch zählen
+  if (currentWasFirstTry) {
+    const t = currentQuestion.thema;
+    if (!state.topicStats[t]) state.topicStats[t] = { correct: 0, total: 0 };
+    state.topicStats[t].total++;
+    state.totalAnswered++;
+    if (correct) {
+      state.topicStats[t].correct++;
+      state.totalCorrect++;
+      state.todayProgress.correct++;
+      state.todayProgress.firstTryCorrect++;
+    }
+  }
+  saveState();
+  showFeedback(correct);
+  if (correct) fireConfetti();
+  if (navigator.vibrate) navigator.vibrate(correct ? 20 : [30,40,30]);
+}
+
+function showFeedback(correct) {
+  const el = document.getElementById('feedback');
+  el.classList.toggle('wrong', !correct);
+  document.getElementById('feedbackTitle').innerHTML = correct
+    ? `${randomPraise()} 🎉`
+    : 'Fast! Schau mal:';
+  const body = correct
+    ? `<strong>${escapeHtml(currentQuestion.loesung)}</strong> ist richtig! ${escapeHtml(currentQuestion.erklaerung)}`
+    : `Richtige Antwort: <strong>${escapeHtml(currentQuestion.loesung)}</strong><br><br>${escapeHtml(currentQuestion.erklaerung)}`;
+  document.getElementById('feedbackBody').innerHTML = body;
+  document.getElementById('feedbackBtn').textContent = correct ? 'WEITER' : 'ALLES KLAR, WEITER';
+  el.classList.add('show');
+}
+function hideFeedback() {
+  document.getElementById('feedback').classList.remove('show');
+}
+function nextQuestion() {
+  state.todayProgress.index++;
+  saveState();
+  renderQuestion();
+}
+
+function randomPraise() {
+  const p = ['Stark','Super','Klasse','Genau','Top','Perfekt','Mega','Richtig','Volltreffer','Sauber'];
+  return p[Math.floor(Math.random() * p.length)];
+}
+
+function exitQuiz() {
+  if (confirm('Heutige Challenge wirklich verlassen? Dein Fortschritt bleibt erhalten.')) {
+    showScreen('home');
+  }
+}
+
+function finishQuiz() {
+  state.todayProgress.done = true;
+  // Streak-Logik
+  const today = todayStr();
+  if (state.lastDay) {
+    const diff = dateDiffDays(state.lastDay, today);
+    if (diff === 1) state.streak++;
+    else if (diff === 0) {/* gleicher Tag, nix ändern */}
+    else state.streak = 1;
+  } else {
+    state.streak = 1;
+  }
+  if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  state.lastDay = today;
+  if (!state.dayHistory.includes(today)) state.dayHistory.push(today);
+  saveState();
+  showResult();
+}
+
+function showResult() {
+  showScreen('result');
+  const correct = state.todayProgress.firstTryCorrect;
+  const total = state.taskCount;
+  const pct = correct / total;
+  let stars = 1;
+  if (pct === 1) stars = 3;
+  else if (pct >= 0.6) stars = 2;
+
+  document.getElementById('star1').classList.toggle('on', stars >= 1);
+  document.getElementById('star2').classList.toggle('on', stars >= 2);
+  document.getElementById('star3').classList.toggle('on', stars >= 3);
+
+  const emojis = ['😊','💪','🏆'];
+  const titles = ['Gemacht!','Richtig stark!','Perfekt!'];
+  const subs = [
+    'Dranbleiben lohnt sich – morgen wieder!',
+    'Fast alles richtig, mega Leistung!',
+    'Alle richtig auf Anhieb – du bist ein Mathe-Ass!'
+  ];
+  document.getElementById('resultEmoji').textContent = emojis[stars-1];
+  document.getElementById('resultTitle').textContent = titles[stars-1];
+  document.getElementById('resultSubtitle').textContent = subs[stars-1];
+  document.getElementById('resRichtig').textContent = `${correct}/${total}`;
+  document.getElementById('resStreak').textContent = state.streak;
+  document.getElementById('shareBtn').textContent = state.lehrerNummer
+    ? '📲 AN LEHRER SCHICKEN'
+    : '📲 ERGEBNIS TEILEN';
+
+  for (let i = 0; i < 40; i++) setTimeout(() => fireConfetti(1), i * 40);
+}
+
+// =========================================================
+// Stats
+// =========================================================
+function renderStats() {
+  document.getElementById('stat-streak').textContent = state.streak + ' ' + (state.streak === 1 ? 'Tag' : 'Tage');
+  document.getElementById('stat-best-streak').textContent = state.bestStreak + ' ' + (state.bestStreak === 1 ? 'Tag' : 'Tage');
+  document.getElementById('stat-total').textContent = state.totalAnswered;
+
+  const c = document.getElementById('topicStats');
+  c.innerHTML = '';
+  const entries = Object.entries(aufgabenData.themen);
+  if (state.totalAnswered === 0) {
+    c.innerHTML = '<div class="empty-state"><span class="emoji">📈</span>Noch keine Daten.<br>Mach deine erste Aufgabe!</div>';
+    return;
+  }
+  entries.forEach(([key, info]) => {
+    const st = state.topicStats[key];
+    if (!st || st.total === 0) return;
+    const pct = Math.round((st.correct / st.total) * 100);
+    const el = document.createElement('div');
+    el.className = 'topic-stat';
+    el.innerHTML = `
+      <span class="emoji">${info.emoji}</span>
+      <div class="info">
+        <div class="name">${info.name}</div>
+        <div class="bar"><div class="bar-fill" style="width:${pct}%;background:${info.farbe}"></div></div>
+      </div>
+      <div class="percent">${pct}%</div>
+    `;
+    c.appendChild(el);
+  });
+}
+
+// =========================================================
+// Settings
+// =========================================================
+function renderSettings() {
+  document.getElementById('taskCountSlider').value = state.taskCount;
+  document.getElementById('taskCountValue').textContent = state.taskCount;
+  document.querySelectorAll('.theme-choice[data-theme]').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === state.theme);
+  });
+  document.getElementById('nameInput').value = state.name;
+  document.getElementById('nummerInput').value = state.lehrerNummer || '';
+  document.getElementById('notif-on').classList.toggle('active', state.notifications);
+  document.getElementById('notif-off').classList.toggle('active', !state.notifications);
+}
+
+function onTaskCountChange(v) {
+  const newCount = parseInt(v);
+  state.taskCount = newCount;
+  document.getElementById('taskCountValue').textContent = v;
+  if (state.todayProgress.index === 0 || newCount > state.todayProgress.questionIds.length) {
+    state.todayProgress.questionIds = [];
+    state.todayProgress.index = 0;
+    state.todayProgress.correct = 0;
+    state.todayProgress.firstTryCorrect = 0;
+  }
+  saveState();
+}
+
+function setTheme(theme) {
+  state.theme = theme;
+  saveState();
+  applyTheme();
+  renderSettings();
+}
+function applyTheme() {
+  if (state.theme === 'auto') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', state.theme);
+  }
+}
+function saveName(v) {
+  state.name = v.trim().substring(0, 20);
+  saveState();
+  renderHome();
+}
+
+function saveNummer(v) {
+  const cleaned = v.trim().replace(/[\s+\-()]/g, '');
+  if (cleaned === '' || /^\d{6,20}$/.test(cleaned)) {
+    state.lehrerNummer = cleaned;
+    saveState();
+  } else {
+    alert('Bitte nur Ziffern eingeben (z.B. 491234567890). Leer lassen ist auch OK.');
+    document.getElementById('nummerInput').value = state.lehrerNummer;
+  }
+}
+
+function toggleNotif(on) {
+  if (on && 'Notification' in window) {
+    Notification.requestPermission().then(p => {
+      state.notifications = (p === 'granted');
+      saveState();
+      renderSettings();
+      if (state.notifications) scheduleNotification();
+    });
+  } else {
+    state.notifications = false;
+    saveState();
+    renderSettings();
+  }
+}
+
+function scheduleNotification() {
+  // Einfache Erinnerung: Wenn App offen und Tag nicht erledigt, pünktlich 17 Uhr
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const target = new Date();
+  target.setHours(17, 0, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+  const ms = target - now;
+  setTimeout(() => {
+    ensureToday();
+    if (!state.todayProgress.done) {
+      new Notification('MatheQuest 🚀', {
+        body: 'Zeit für deine tägliche Mathe-Challenge!',
+        icon: 'icon-192.png'
+      });
+    }
+    scheduleNotification();
+  }, ms);
+}
+
+function resetProgress() {
+  if (confirm('Wirklich ALLES löschen? Das kann nicht rückgängig gemacht werden!')) {
+    const name = state.name;
+    state = {...defaultState, name};
+    saveState();
+    location.reload();
+  }
+}
+
+// =========================================================
+// WhatsApp Share
+// =========================================================
+function shareToWhatsApp() {
+  const correct = state.todayProgress.firstTryCorrect;
+  const total = state.taskCount;
+  const stars = correct === total ? '⭐⭐⭐' : (correct/total >= 0.6 ? '⭐⭐' : '⭐');
+  const text = encodeURIComponent(
+    `Hey! Ich hab heute meine MatheQuest geschafft 🚀\n\n` +
+    `${stars}\n` +
+    `Ergebnis: ${correct}/${total} richtig\n` +
+    `🔥 Streak: ${state.streak} ${state.streak === 1 ? 'Tag' : 'Tage'}`
+  );
+  const url = state.lehrerNummer
+    ? `https://wa.me/${state.lehrerNummer}?text=${text}`
+    : `https://wa.me/?text=${text}`;
+  window.open(url, '_blank');
+}
+
+// =========================================================
+// Navigation
+// =========================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.screen === name);
+  });
+  hideFeedback();
+  if (name === 'home') renderHome();
+  if (name === 'stats') renderStats();
+  if (name === 'settings') renderSettings();
+}
+
+// =========================================================
+// Confetti
+// =========================================================
+function fireConfetti(count = 30) {
+  const colors = ['#58CC02','#FF9600','#1CB0F6','#FFC800','#CE82FF','#FF4B4B'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti fall';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.3) + 's';
+    c.style.animationDuration = (1 + Math.random()) + 's';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    if (Math.random() > 0.5) c.style.borderRadius = '50%';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+
+// =========================================================
+// Utilities
+// =========================================================
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+// =========================================================
+// Onboarding
+// =========================================================
+function finishOnboarding() {
+  const n = document.getElementById('onb-name').value.trim();
+  if (!n) { alert('Gib bitte deinen Vornamen ein!'); return; }
+  state.name = n.substring(0, 20);
+  const nr = document.getElementById('onb-nummer').value.trim().replace(/[\s+\-()]/g, '');
+  if (nr && /^\d{6,20}$/.test(nr)) {
+    state.lehrerNummer = nr;
+  }
+  saveState();
+  document.getElementById('onboarding').classList.add('hidden');
+  renderHome();
+}
+
+// =========================================================
+// Init
+// =========================================================
+async function init() {
+  try {
+    const res = await fetch('aufgaben.json');
+    aufgabenData = await res.json();
+  } catch(e) {
+    // Fallback: Aufgaben direkt aus dem Script-Tag (für file:// oder offline ohne fetch)
+    const fallback = document.getElementById('aufgaben-fallback');
+    if (fallback) {
+      aufgabenData = JSON.parse(fallback.textContent);
+    } else {
+      alert('Fehler: Aufgaben konnten nicht geladen werden.');
+      return;
+    }
+  }
+  applyTheme();
+  if (!state.name) {
+    document.getElementById('onboarding').classList.remove('hidden');
+  } else {
+    renderHome();
+  }
+  if (state.notifications) scheduleNotification();
+}
+
+// Service Worker registration (optional, für PWA)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {/* OK wenn kein SW */});
+  });
+}
+
+init();
+</script>
+</body>
+</html>
